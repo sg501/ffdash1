@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fleaflicker — Dual league dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="page">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html" aria-current="page">Dashboard</a>
+        <a href="playbyplay.html">Recent activity</a>
+      </nav>
+      <div class="league-banner league-banner-static">
+        <div>
+          <h1 class="page-title">Dual league dashboard</h1>
+          <p class="league-sub">Head-to-head matchups and scores for two leagues side by side.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="toolbar toolbar-wrap">
+        <div class="field">
+          <label for="sport">Sport</label>
+          <input id="sport" type="text" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="league-id-a">League A ID</label>
+          <input id="league-id-a" type="text" inputmode="numeric" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="league-id-b">League B ID</label>
+          <input id="league-id-b" type="text" inputmode="numeric" value="347458" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="season">Season (optional)</label>
+          <input id="season" type="text" inputmode="numeric" placeholder="e.g. 2026" autocomplete="off" />
+        </div>
+        <button type="button" id="reload">Refresh</button>
+      </div>
+
+      <p id="errors" class="errors" hidden></p>
+
+      <div class="dual-sync">
+        <div class="dual-row dual-row-headers">
+          <div class="dual-cell dual-cell-header">
+            <div class="league-column-head">
+              <img id="logo-a" class="column-logo" alt="" hidden width="48" height="48" />
+              <div>
+                <h2 id="title-a" class="column-title">League A</h2>
+                <p id="sub-a" class="league-sub"></p>
+              </div>
+            </div>
+          </div>
+          <div class="dual-cell dual-cell-header">
+            <div class="league-column-head">
+              <img id="logo-b" class="column-logo" alt="" hidden width="48" height="48" />
+              <div>
+                <h2 id="title-b" class="column-title">League B</h2>
+                <p id="sub-b" class="league-sub"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dual-row dual-row-matchups">
+          <section class="panel dual-cell dual-panel" data-section="matchups">
+            <h3 class="section-heading">Matchups</h3>
+            <div class="matchups-toolbar">
+              <div class="field">
+                <label for="scoring-period-a">Scoring week</label>
+                <select id="scoring-period-a"></select>
+              </div>
+            </div>
+            <div id="scoreboard-body-a" class="scoreboard-host scoreboard-grow"></div>
+          </section>
+          <section class="panel dual-cell dual-panel" data-section="matchups">
+            <h3 class="section-heading">Matchups</h3>
+            <div class="matchups-toolbar">
+              <div class="field">
+                <label for="scoring-period-b">Scoring week</label>
+                <select id="scoring-period-b"></select>
+              </div>
+            </div>
+            <div id="scoreboard-body-b" class="scoreboard-host scoreboard-grow"></div>
+          </section>
+        </div>
+
+        <div class="dual-row dual-row-standings">
+          <section class="panel dual-cell dual-panel" data-section="standings">
+            <h3 class="section-heading">Standings</h3>
+            <div id="standings-body-a" class="section-body-grow"></div>
+          </section>
+          <section class="panel dual-cell dual-panel" data-section="standings">
+            <h3 class="section-heading">Standings</h3>
+            <div id="standings-body-b" class="section-body-grow"></div>
+          </section>
+        </div>
+
+        <div class="dual-row dual-row-activity">
+          <section class="panel dual-cell dual-panel" data-section="activity">
+            <h3 class="section-heading">Recent activity</h3>
+            <div id="activity-body-a" class="section-body-grow activity-scroll"></div>
+          </section>
+          <section class="panel dual-cell dual-panel" data-section="activity">
+            <h3 class="section-heading">Recent activity</h3>
+            <div id="activity-body-b" class="section-body-grow activity-scroll"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      Data from <a href="https://www.fleaflicker.com/api-docs/index.html" target="_blank" rel="noopener">Fleaflicker API</a>
+      · run <code>node server.mjs</code> so the page can reach the API (browser CORS)
+    </footer>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fleaflicker — Recent activity</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="page">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Dashboard</a>
+        <a href="playbyplay.html" aria-current="page">Recent activity</a>
+      </nav>
+      <div class="league-banner league-banner-static">
+        <div>
+          <h1 class="page-title">Recent activity</h1>
+          <p class="league-sub">League feed and optional roster moves for two leagues at once.</p>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="toolbar toolbar-wrap">
+        <div class="field">
+          <label for="sport">Sport</label>
+          <input id="sport" type="text" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="league-id-a">League A ID</label>
+          <input id="league-id-a" type="text" inputmode="numeric" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="league-id-b">League B ID</label>
+          <input id="league-id-b" type="text" inputmode="numeric" value="347458" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="season">Season (optional)</label>
+          <input id="season" type="text" inputmode="numeric" placeholder="e.g. 2026" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="poll-interval">Auto-refresh</label>
+          <select id="poll-interval">
+            <option value="0" selected>Off</option>
+            <option value="30">30s</option>
+            <option value="60">60s</option>
+            <option value="120">2m</option>
+          </select>
+        </div>
+        <button type="button" id="reload">Refresh</button>
+      </div>
+
+      <p id="errors" class="errors" hidden></p>
+
+      <div class="dual-columns">
+        <div class="league-column" id="column-a" data-slot="a">
+          <div class="league-column-head">
+            <img id="logo-a" class="column-logo" alt="" hidden width="48" height="48" />
+            <div>
+              <h2 id="title-a" class="column-title">League A</h2>
+              <p id="sub-a" class="league-sub"></p>
+            </div>
+          </div>
+          <section class="panel team-panel">
+            <h3 class="section-heading">Teams (optional filter)</h3>
+            <p class="muted team-panel-hint">When “Filter…” is on, only activity that names a checked team is shown. Choices are saved per league in this browser.</p>
+            <div class="team-actions">
+              <button type="button" id="select-all-a" class="btn-secondary">Select all</button>
+              <button type="button" id="select-none-a" class="btn-secondary">Clear</button>
+            </div>
+            <div id="team-picker-a" class="team-picker"></div>
+            <label class="inline-check">
+              <input type="checkbox" id="filter-teams-a" />
+              Only show activity involving selected teams
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="include-roster-a" />
+              Include roster moves for selected teams
+            </label>
+          </section>
+          <section class="panel feed-panel">
+            <h3 class="section-heading">Feed</h3>
+            <div id="feed-a" class="pbp-feed"></div>
+          </section>
+        </div>
+
+        <div class="league-column" id="column-b" data-slot="b">
+          <div class="league-column-head">
+            <img id="logo-b" class="column-logo" alt="" hidden width="48" height="48" />
+            <div>
+              <h2 id="title-b" class="column-title">League B</h2>
+              <p id="sub-b" class="league-sub"></p>
+            </div>
+          </div>
+          <section class="panel team-panel">
+            <h3 class="section-heading">Teams (optional filter)</h3>
+            <p class="muted team-panel-hint">When “Filter…” is on, only activity that names a checked team is shown. Choices are saved per league in this browser.</p>
+            <div class="team-actions">
+              <button type="button" id="select-all-b" class="btn-secondary">Select all</button>
+              <button type="button" id="select-none-b" class="btn-secondary">Clear</button>
+            </div>
+            <div id="team-picker-b" class="team-picker"></div>
+            <label class="inline-check">
+              <input type="checkbox" id="filter-teams-b" />
+              Only show activity involving selected teams
+            </label>
+            <label class="inline-check">
+              <input type="checkbox" id="include-roster-b" />
+              Include roster moves for selected teams
+            </label>
+          </section>
+          <section class="panel feed-panel">
+            <h3 class="section-heading">Feed</h3>
+            <div id="feed-b" class="pbp-feed"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      League lines from <code>FetchLeagueActivity</code>; optional roster lines from <code>FetchLeagueTransactions</code> per team.
+      <a href="https://www.fleaflicker.com/api-docs/index.html" target="_blank" rel="noopener">API docs</a>
+    </footer>
+
+    <script src="playbyplay.js" type="module"></script>
+  </body>
+</html>

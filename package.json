@@ -1,0 +1,7 @@
+{
+  "name": "fleaflicker-league-dashboard",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

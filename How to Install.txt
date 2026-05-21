@@ -1,0 +1,154 @@
+How to Install (Docker only)
+
+This app is a static site plus a small Node proxy (/fleaflicker-api → Fleaflicker).
+Install and run it only with Docker (or Docker Compose). You do not need Node.js
+installed on the host.
+
+Prerequisites
+-------------
+- Docker Engine 20.10+ (Linux) or Docker Desktop (Windows / macOS).
+- Docker Compose v2 (usually: docker compose …). Older installs may use docker-compose.
+
+The container listens on 0.0.0.0 inside the image (required for port publishing).
+Default app port inside the container: 3847.
+
+
+Quick start (recommended: Compose)
+-----------------------------------
+1. Copy or clone this whole project folder onto the machine.
+
+2. Open a terminal in that folder (the one that contains Dockerfile and
+   docker-compose.yml).
+
+3. Build and start in the background:
+
+   docker compose up -d --build
+
+4. Open a browser:
+   - On the same machine: http://localhost:3847/
+   - From another machine: http://SERVER_IP:3847/
+
+5. Stop and remove the container (Compose):
+
+   docker compose down
+
+
+Plain Docker (no Compose)
+-------------------------
+From the project folder:
+
+  docker build -t fleaflicker-dashboard .
+  docker run --rm -d --name fleaflicker -p 3847:3847 fleaflicker-dashboard
+
+Stop:
+
+  docker stop fleaflicker
+
+The image already sets HOST=0.0.0.0 and PORT=3847. You only need -e overrides
+if you change the internal port (then map host:container ports to match).
+
+
+Change the published port (example: host 8080 → app 3847)
+---------------------------------------------------------
+  The port mapping is in docker-compose.yml as "3847:3847".
+  Edit the left side to your desired host port, e.g. "8080:3847", then:
+
+  docker compose up -d --build
+
+Or with plain Docker:
+
+  docker run --rm -d -p 8080:3847 fleaflicker-dashboard
+
+
+HTTPS and a public domain (typical production)
+-----------------------------------------------
+Do not expose the raw HTTP port to the whole internet unless you know what you
+are doing. Common pattern:
+
+1. Run the container on localhost only (Compose: bind 127.0.0.1):
+
+   ports:
+     - "127.0.0.1:3847:3847"
+
+2. Put Nginx, Caddy, or Traefik on the host (or in another container) with TLS
+   on 443, and reverse_proxy to http://127.0.0.1:3847 for all paths — including
+   /fleaflicker-api/ so the browser keeps the same origin and avoids CORS issues.
+
+Firewall: allow 80/443 for the reverse proxy; the app port can stay on loopback.
+
+
+Network requirement
+-------------------
+The container must reach https://www.fleaflicker.com (HTTPS outbound) for the
+API proxy to work.
+
+
+Verify
+------
+- http://localhost:3847/ shows the dashboard (or your chosen host:port).
+- In browser devtools (Network), requests under /fleaflicker-api/ return JSON
+  (200 or API errors), not connection failures.
+
+
+Unraid OS
+---------
+Unraid is Linux with Docker; this image runs the same as on any Docker host.
+You do not install Node on Unraid—only Docker (enabled in Settings → Docker).
+
+Recommended: Docker Compose from a project folder on an array/cache share
+-------------------------------------------------------------------------
+1. Copy or git-clone this whole project to a path such as:
+     /mnt/user/appdata/fleaflicker-dashboard/
+   (appdata is the usual convention on Unraid; any path is fine.)
+
+2. Open **Terminal** or SSH into Unraid and run:
+
+     cd /mnt/user/appdata/fleaflicker-dashboard
+     docker compose up -d --build
+
+3. In a browser open **http://YOUR_TOWER_IP:3847/** (or map another host port
+   in docker-compose.yml, e.g. 8080:3847).
+
+4. After you change project files, rebuild and restart:
+
+     docker compose up -d --build
+
+5. Stop:
+
+     docker compose down
+
+
+Optional: Unraid “user” Docker template (WebGUI)
+------------------------------------------------
+Use this if you prefer **Docker → Add Container** instead of Compose.
+
+1. Build the image once on Unraid (paths match where you put the project):
+
+     cd /mnt/user/appdata/fleaflicker-dashboard
+     docker build -t fleaflicker-dashboard:local .
+
+2. Copy **unraid/fleaflicker-dashboard.xml** from this project to your Unraid
+   flash drive (create the folder if it does not exist), for example:
+     /boot/config/plugins/dockerMan/templates-user/fleaflicker-dashboard.xml
+   Exact paths can differ slightly by Unraid version; if the file does not show
+   up under user templates, search the Unraid forums for “templates-user”.
+
+3. Docker tab → **Add Container** → pick template **Fleaflicker-Dashboard**
+   (or import the XML from the template editor, depending on your UI).
+
+4. Set the **host** side of the published port (template defaults container
+   port **3847**). **Apply** creates the container. The template sets
+   **--pull=never** so Docker does not try to download **fleaflicker-dashboard:local**
+   from the registry (that tag is only on your server after the build).
+
+5. **Web UI** link in the container row should open **http://TOWER_IP:3847/**.
+
+
+Unraid notes
+------------
+- **Bridge** networking and a published TCP port (default **3847**) match the
+  stock docker-compose.yml.
+- The container needs **outbound HTTPS** to **www.fleaflicker.com** (no inbound
+  from Fleaflicker to your box).
+- Swizzle Cache or firewall plugins: allow the tower (or Docker bridge) to
+  reach the internet on port 443 if something blocks outbound traffic.
